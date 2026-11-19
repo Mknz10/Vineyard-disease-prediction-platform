@@ -1,0 +1,11 @@
+1. Ce ai de făcut pe partea de cod
+1.1 Creează backend.py (FastAPI + SQLite):
+1.1.1 Primește pachetele de la Gateway printr-un endpoint POST /telemetry (cu validare Pydantic pe câmpurile JSON).
+1.1.2 Salvează fiecare pachet într-o bază de date SQLite (ex. telemetry.db) — mult mai curat decât CSV și te pregătește direct pentru L4.
+1.1.3 Expune endpoint-uri de citire, ex. GET /telemetry (ultimele N înregistrări, cu filtrare opțională după node_id) și GET /stats (număr total pachete, ultimele valori per stație).
+1.2 Actualizează gateway.py:
+1.2.1 Scoate salvarea locală în telemetry_data.csv (acum e treaba Backend-ului).   
+1.2.2 Adaugă trimiterea asincronă a fiecărui pachet primit prin TCP către [http://127.0.0.1:8000/telemetry](http://127.0.0.1:8000/telemetry) folosind httpx.AsyncClient (sau aiohttp).
+1.2.3 Ideal, folosește o coadă asyncio.Queue între recepția TCP și trimiterea HTTP, ca să nu blochezi senzorii dacă Backend-ul răspunde mai greu sau este temporar oprit.
+1.3 Dashboard în timp real (opțional / conform tabelului din PDF pag. 44):
+1.3.1 Dacă profesorul cere și partea de vizualizare live la L3, faci un script scurt dashboard.py cu Streamlit care interoghează GET /telemetry din 2 în 2 secunde și afișează graficele actualizate automat.
