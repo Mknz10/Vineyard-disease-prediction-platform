@@ -19,7 +19,6 @@ def run_sensor_station(node_id: str, position_y: float, interval_sec: float = 1.
     elevation = position_y * math.sin(SLOPE_RAD)
     
     # Stare internă pentru umiditatea din sol la 3 adâncimi
-    # Baza pantei are umiditate inițială mai mare din cauza acumulării
     base_factor = 1.0 - (position_y / 150.0)
     moist_5cm = 25.0 * base_factor
     moist_25cm = 35.0 * base_factor
@@ -72,6 +71,23 @@ def run_sensor_station(node_id: str, position_y: float, interval_sec: float = 1.
             percolation_2_to_3 = (moist_25cm - moist_60cm) * 0.03
             moist_60cm += percolation_2_to_3
             moist_60cm = max(20.0, min(50.0, moist_60cm))
+
+            # --- INJECTARE ANOMALII PENTRU CP04 ---
+            # A. SPIKE pe station_mid_03 (la fiecare 25 de secunde)
+            if node_id == "station_mid_03" and step % 25 == 0:
+                air_temp += 22.0
+                print(f"[{node_id}] [ANOMALIE INJECTATA] Spike temperatura: {air_temp:.2f}°C")
+
+            # B. DRIFT progresiv pe station_crest_05 (decalare lentă în timp)
+            if node_id == "station_crest_05":
+                air_temp += step * 0.15
+
+            # C. DATE LIPSĂ (Packet Drop) pe station_upper_04 (la fiecare 30 de secunde)
+            if node_id == "station_upper_04" and step % 30 == 0:
+                print(f"[{node_id}] [ANOMALIE INJECTATA] Pachet pierdut (nu se transmite)!")
+                time.sleep(interval_sec)
+                continue
+            # --------------------------------------
 
             # 3. Construire pachet JSON
             payload = {
